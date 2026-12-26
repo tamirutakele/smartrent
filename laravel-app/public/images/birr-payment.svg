@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="title">
+  <title id="title">Ethiopian birr payment illustration</title>
+  <rect width="240" height="160" rx="20" fill="#ecfdf5"/>
+  <rect x="22" y="34" width="148" height="92" rx="14" fill="#047857" transform="rotate(-5 96 80)"/>
+  <rect x="30" y="39" width="132" height="78" rx="10" fill="#10b981" stroke="#a7f3d0" stroke-width="2" transform="rotate(-5 96 80)"/>
+  <path d="M43 54h24M43 62h16M133 94h16" stroke="#d1fae5" stroke-linecap="round" stroke-width="3" transform="rotate(-5 96 80)"/>
+  <circle cx="97" cy="78" r="25" fill="#d1fae5"/>
+  <text x="97" y="87" fill="#065f46" font-family="Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle">Br</text>
+  <circle cx="187" cy="104" r="31" fill="#fbbf24" stroke="#d97706" stroke-width="4"/>
+  <circle cx="187" cy="104" r="23" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="187" y="111" fill="#92400e" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Br</text>
+</svg>

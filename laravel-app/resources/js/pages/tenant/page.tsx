@@ -158,6 +158,60 @@ export default function TenantPage(props: Props) {
     const { section, status } = props;
 
     if (section === 'dashboard') {
+        const bookingCount = props.bookingCount ?? 0;
+        const paymentCount = props.paymentCount ?? 0;
+        const shortcuts = [
+            {
+                href: '/properties',
+                title: 'Browse properties',
+                description: 'Find your next rental home.',
+                image: '/uploads/properties/15290fe72d30c4804ae3a8e087f9f002.jpg',
+                imageAlt: 'Sample rental home',
+                accent: 'border-t-sky-500 from-sky-50 to-white',
+                icon: '⌂',
+                iconStyle: 'bg-sky-100 text-sky-700',
+                linkStyle: 'text-sky-700',
+            },
+            {
+                href: '/tenant/bookings',
+                title: 'My bookings',
+                description: `${bookingCount} ${bookingCount === 1 ? 'booking request' : 'booking requests'}`,
+                accent: 'border-t-indigo-500 from-indigo-50 to-white',
+                icon: '✓',
+                iconStyle: 'bg-indigo-100 text-indigo-700',
+                linkStyle: 'text-indigo-700',
+            },
+            {
+                href: '/tenant/payments',
+                title: 'Make a payment',
+                description: 'Submit a payment for review.',
+                image: '/images/birr-payment.svg',
+                imageAlt: 'Ethiopian birr payment illustration',
+                accent: 'border-t-emerald-500 from-emerald-50 to-white',
+                icon: 'ETB',
+                iconStyle: 'bg-emerald-100 text-emerald-800',
+                linkStyle: 'text-emerald-700',
+            },
+            {
+                href: '/tenant/payment-history',
+                title: 'Payment history',
+                description: `${paymentCount} ${paymentCount === 1 ? 'payment record' : 'payment records'}`,
+                accent: 'border-t-amber-500 from-amber-50 to-white',
+                icon: '↻',
+                iconStyle: 'bg-amber-100 text-amber-800',
+                linkStyle: 'text-amber-800',
+            },
+            {
+                href: '/tenant/profile',
+                title: 'My profile',
+                description: 'View your account details.',
+                accent: 'border-t-rose-500 from-rose-50 to-white',
+                icon: 'i',
+                iconStyle: 'bg-rose-100 text-rose-700',
+                linkStyle: 'text-rose-700',
+            },
+        ];
+
         return (
             <SmartRentLayout title="Tenant dashboard">
                 <main className="mx-auto max-w-6xl px-6 py-10">
@@ -168,42 +222,42 @@ export default function TenantPage(props: Props) {
                         Manage your SmartRent account and rental activity.
                     </p>
                     <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {[
-                            [
-                                '/properties',
-                                'Browse properties',
-                                'Find your next rental home.',
-                            ],
-                            [
-                                '/tenant/bookings',
-                                'My bookings',
-                                `${props.bookingCount ?? 0} booking requests`,
-                            ],
-                            [
-                                '/tenant/payments',
-                                'Make a payment',
-                                'Submit a payment for review.',
-                            ],
-                            [
-                                '/tenant/payment-history',
-                                'Payment history',
-                                `${props.paymentCount ?? 0} payment records`,
-                            ],
-                            [
-                                '/tenant/profile',
-                                'My profile',
-                                'View your account details.',
-                            ],
-                        ].map(([href, title, description]) => (
+                        {shortcuts.map((shortcut) => (
                             <Link
-                                key={href}
-                                href={href}
-                                className="rounded-xl bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                                key={shortcut.href}
+                                href={shortcut.href}
+                                className={`group rounded-xl border border-t-4 border-slate-200 bg-gradient-to-br p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:p-6 ${shortcut.accent}`}
                             >
-                                <h2 className="text-lg font-bold">{title}</h2>
-                                <p className="mt-2 text-sm text-slate-600">
-                                    {description}
-                                </p>
+                                <div className="flex min-h-24 items-center gap-4">
+                                    {shortcut.image && (
+                                        <img
+                                            src={shortcut.image}
+                                            alt={shortcut.imageAlt}
+                                            className="h-24 w-28 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-black/5"
+                                        />
+                                    )}
+                                    {!shortcut.image && (
+                                        <span
+                                            aria-hidden="true"
+                                            className={`flex size-12 shrink-0 items-center justify-center rounded-full text-lg font-bold ${shortcut.iconStyle}`}
+                                        >
+                                            {shortcut.icon}
+                                        </span>
+                                    )}
+                                    <div>
+                                        <h2 className="text-lg font-bold text-slate-900">
+                                            {shortcut.title}
+                                        </h2>
+                                        <p className="mt-2 text-sm text-slate-600">
+                                            {shortcut.description}
+                                        </p>
+                                    </div>
+                                </div>
+                                <span
+                                    className={`mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:underline ${shortcut.linkStyle}`}
+                                >
+                                    Open <span aria-hidden="true">→</span>
+                                </span>
                             </Link>
                         ))}
                     </div>
