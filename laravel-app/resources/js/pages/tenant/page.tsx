@@ -154,6 +154,18 @@ function DataTable({ children }: { children: ReactNode }) {
     );
 }
 
+function BackLink({ href, label }: { href: string; label: string }) {
+    return (
+        <Link
+            href={href}
+            className="mb-6 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        >
+            <span aria-hidden="true">←</span>
+            {label}
+        </Link>
+    );
+}
+
 export default function TenantPage(props: Props) {
     const { section, status } = props;
 
@@ -215,6 +227,7 @@ export default function TenantPage(props: Props) {
         return (
             <SmartRentLayout title="Tenant dashboard">
                 <main className="mx-auto max-w-6xl px-6 py-10">
+                    <BackLink href="/" label="Back to home" />
                     <h1 className="text-3xl font-bold">
                         Welcome, {props.user?.name}
                     </h1>
@@ -270,6 +283,10 @@ export default function TenantPage(props: Props) {
         return (
             <SmartRentLayout title="My profile">
                 <main className="mx-auto max-w-2xl px-6 py-10">
+                    <BackLink
+                        href="/tenant/dashboard"
+                        label="Back to dashboard"
+                    />
                     <section className="rounded-xl bg-white p-8 shadow-sm">
                         <h1 className="text-3xl font-bold">My profile</h1>
                         <dl className="mt-6 space-y-4">
@@ -299,6 +316,10 @@ export default function TenantPage(props: Props) {
         return (
             <SmartRentLayout title="My bookings">
                 <main className="mx-auto max-w-6xl px-6 py-10">
+                    <BackLink
+                        href="/tenant/dashboard"
+                        label="Back to dashboard"
+                    />
                     <h1 className="mb-6 text-3xl font-bold">My bookings</h1>
                     {status && (
                         <p className="mb-4 rounded-lg bg-green-50 p-3 text-green-800">
@@ -358,6 +379,10 @@ export default function TenantPage(props: Props) {
         return (
             <SmartRentLayout title="Payments">
                 <main className="mx-auto max-w-6xl px-6 py-10">
+                    <BackLink
+                        href="/tenant/dashboard"
+                        label="Back to dashboard"
+                    />
                     <h1 className="text-3xl font-bold">Submit a payment</h1>
                     {status && (
                         <p className="mt-4 rounded-lg bg-green-50 p-3 text-green-800">
@@ -382,6 +407,7 @@ export default function TenantPage(props: Props) {
     return (
         <SmartRentLayout title="Payment history">
             <main className="mx-auto max-w-6xl px-6 py-10">
+                <BackLink href="/tenant/dashboard" label="Back to dashboard" />
                 <h1 className="mb-6 text-3xl font-bold">Payment history</h1>
                 <DataTable>
                     <thead className="bg-slate-50 text-slate-600">
