@@ -1,59 +1,46 @@
-# SmartRent — House Rental and Property Management System
+# SmartRent
 
-SmartRent is a web-based house rental and property management project. The repository contains PHP pages and web assets for the rental platform.
+The Laravel application is in [`laravel-app`](./laravel-app). It uses Laravel,
+Inertia, and React. The old standalone PHP application has been replaced.
 
-## Overview
-The project is intended to support rental-related workflows for tenants and property management. The current repository includes PHP authentication pages and separate admin and tenant areas.
+## Run the Laravel application
 
-## Technologies and tools
-- PHP — server-side application logic
-- HTML — page structure
-- CSS and static assets — presentation
-- MySQL/MariaDB — database layer (configure to match the project SQL schema)
-- Apache / XAMPP — local development environment
+Requirements: PHP 8.4.1 or later, Composer, Node.js/npm, and the existing
+SmartRent MySQL database.
 
-## Main repository areas
-- `index.html` — public entry page
-- `login.php` — login page/logic
-- `register.php` — registration page/logic
-- `logout.php` — logout endpoint
-- `admin/` — administration-related pages
-- `tenant/` — tenant-related pages
-- `assets/` — web assets
-- `uploads/` — uploaded files directory
+From the repository root, use the launcher:
 
-## Requirements
-- PHP 8.x (the project has previously been developed with PHP 8.0)
-- Apache web server
-- MySQL or MariaDB
-- XAMPP or an equivalent PHP development stack
+```powershell
+.\start-laravel.ps1
+```
 
-## Run locally with XAMPP
-1. Install and start Apache and MySQL from the XAMPP Control Panel.
-2. Clone or copy this repository into the XAMPP `htdocs` directory, for example:
-   ```text
-   C:\xampp\htdocs\SmartRent
-   ```
-3. Create the database using the SQL schema supplied with the project. If no SQL file is present, obtain the correct schema before proceeding.
-4. Check the database connection settings in the PHP configuration files and set the local database host, database name, username, and password.
-5. Open the application in a browser:
-   ```text
-   http://localhost/SmartRent/
-   ```
+It selects the compatible PHP executable, builds the frontend, and starts the
+Laravel server. Open `http://127.0.0.1:8000`. If the server is already running,
+the launcher reports that instead of starting a duplicate.
 
-## Important security notes
-- Do not commit real database passwords, API keys, or private credentials.
-- Validate and safely handle user input on the server.
-- Restrict access to uploaded files and administrative pages.
-- Back up the database before making schema changes.
+To run Laravel commands manually:
 
-## Database
-The project has been associated with a database named `smartrent` and a user table named `userss` in the development setup. Confirm the actual schema and connection configuration in the source before importing or changing database tables.
+```powershell
+cd laravel-app
+composer install
+npm install
+npm run build
+php artisan serve
+```
 
-## Author
-**Tamiru Takele**
+The Laravel app expects `.env` to point to a SmartRent MySQL database. Keep the
+MySQL service running and use the PHP 8.4.1+ executable for Artisan, Composer,
+and frontend builds. The migrations create the SmartRent tables for a new
+database; an existing database can continue using its `userss`, `properties`,
+`property_images`, `bookings`, and `payments` tables. Back up existing data
+before any schema work.
 
-- GitHub: https://github.com/tamirutakele
+## Laravel features
 
----
-This document describes the repository structure and a local PHP/XAMPP workflow. Exact business rules and all implemented features should be verified against the application source.
+- Public rental search and property details
+- Tenant registration, login, bookings, profile, and payment history
+- Admin property, photo, user, booking, and payment management
+- Admin rental/payment reports
+
+New public registrations are always tenants. Admin access is granted only to
+accounts already assigned the `admin` role.

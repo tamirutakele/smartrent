@@ -1,0 +1,385 @@
+import { Link, useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
+import SmartRentLayout from '@/components/SmartRentLayout';
+
+type User = { name: string; email: string; phone: string; role: string };
+type Booking = {
+    id: number;
+    property_name: string;
+    location: string;
+    price: number;
+    status: string;
+    move_in_date: string;
+};
+type Payment = {
+    id: number;
+    property_name: string | null;
+    location: string | null;
+    amount: number;
+    payment_method: string;
+    transaction_reference: string;
+    status: string;
+    admin_note: string | null;
+    created_at: string;
+};
+type PaymentOption = {
+    id: number;
+    property_name: string;
+    location: string;
+    price: number;
+    status: string;
+};
+type Props = {
+    section:
+        | 'dashboard'
+        | 'profile'
+        | 'bookings'
+        | 'payments'
+        | 'payment-history';
+    title?: string;
+    user?: User;
+    bookings?: Booking[];
+    paymentBookings?: PaymentOption[];
+    payments?: Payment[];
+    bookingCount?: number;
+    paymentCount?: number;
+    status?: string;
+};
+
+function PaymentForm({ bookings }: { bookings: PaymentOption[] }) {
+    const { data, setData, post, processing, errors } = useForm({
+        booking_id: '',
+        payment_method: 'Telebirr',
+        transaction_reference: '',
+    });
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        post('/tenant/payments');
+    }
+
+    return (
+        <form
+            onSubmit={submit}
+            className="max-w-xl space-y-4 rounded-xl bg-white p-6 shadow-sm"
+        >
+            <div>
+                <label
+                    htmlFor="booking_id"
+                    className="mb-1 block text-sm font-semibold"
+                >
+                    Booking
+                </label>
+                <select
+                    id="booking_id"
+                    required
+                    value={data.booking_id}
+                    onChange={(event) =>
+                        setData('booking_id', event.target.value)
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                >
+                    <option value="">Select a booking</option>
+                    {bookings.map((booking) => (
+                        <option key={booking.id} value={booking.id}>
+                            #{booking.id} · {booking.property_name} ·{' '}
+                            {Number(booking.price).toLocaleString()} ETB
+                        </option>
+                    ))}
+                </select>
+                {errors.booking_id && (
+                    <p className="mt-1 text-sm text-red-700">
+                        {errors.booking_id}
+                    </p>
+                )}
+            </div>
+            <div>
+                <label
+                    htmlFor="payment_method"
+                    className="mb-1 block text-sm font-semibold"
+                >
+                    Payment method
+                </label>
+                <select
+                    id="payment_method"
+                    value={data.payment_method}
+                    onChange={(event) =>
+                        setData('payment_method', event.target.value)
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                >
+                    <option>Telebirr</option>
+                    <option>Chapa</option>
+                    <option>Bank</option>
+                </select>
+            </div>
+            <div>
+                <label
+                    htmlFor="transaction_reference"
+                    className="mb-1 block text-sm font-semibold"
+                >
+                    Transaction reference
+                </label>
+                <input
+                    id="transaction_reference"
+                    value={data.transaction_reference}
+                    onChange={(event) =>
+                        setData('transaction_reference', event.target.value)
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+                {errors.transaction_reference && (
+                    <p className="mt-1 text-sm text-red-700">
+                        {errors.transaction_reference}
+                    </p>
+                )}
+            </div>
+            <button
+                disabled={processing || bookings.length === 0}
+                className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
+            >
+                Submit payment for review
+            </button>
+        </form>
+    );
+}
+
+function DataTable({ children }: { children: ReactNode }) {
+    return (
+        <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
+            <table className="w-full min-w-[700px] text-left text-sm">
+                {children}
+            </table>
+        </div>
+    );
+}
+
+export default function TenantPage(props: Props) {
+    const { section, status } = props;
+
+    if (section === 'dashboard') {
+        return (
+            <SmartRentLayout title="Tenant dashboard">
+                <main className="mx-auto max-w-6xl px-6 py-10">
+                    <h1 className="text-3xl font-bold">
+                        Welcome, {props.user?.name}
+                    </h1>
+                    <p className="mt-2 text-slate-600">
+                        Manage your SmartRent account and rental activity.
+                    </p>
+                    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        {[
+                            [
+                                '/properties',
+                                'Browse properties',
+                                'Find your next rental home.',
+                            ],
+                            [
+                                '/tenant/bookings',
+                                'My bookings',
+                                `${props.bookingCount ?? 0} booking requests`,
+                            ],
+                            [
+                                '/tenant/payments',
+                                'Make a payment',
+                                'Submit a payment for review.',
+                            ],
+                            [
+                                '/tenant/payment-history',
+                                'Payment history',
+                                `${props.paymentCount ?? 0} payment records`,
+                            ],
+                            [
+                                '/tenant/profile',
+                                'My profile',
+                                'View your account details.',
+                            ],
+                        ].map(([href, title, description]) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                className="rounded-xl bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                            >
+                                <h2 className="text-lg font-bold">{title}</h2>
+                                <p className="mt-2 text-sm text-slate-600">
+                                    {description}
+                                </p>
+                            </Link>
+                        ))}
+                    </div>
+                </main>
+            </SmartRentLayout>
+        );
+    }
+
+    if (section === 'profile') {
+        return (
+            <SmartRentLayout title="My profile">
+                <main className="mx-auto max-w-2xl px-6 py-10">
+                    <section className="rounded-xl bg-white p-8 shadow-sm">
+                        <h1 className="text-3xl font-bold">My profile</h1>
+                        <dl className="mt-6 space-y-4">
+                            {[
+                                ['Full name', props.user?.name],
+                                ['Email', props.user?.email],
+                                ['Phone', props.user?.phone],
+                                ['Account role', props.user?.role],
+                            ].map(([label, value]) => (
+                                <div key={label}>
+                                    <dt className="text-sm font-semibold text-slate-500">
+                                        {label}
+                                    </dt>
+                                    <dd className="mt-1 rounded-lg bg-slate-50 p-3">
+                                        {value || '—'}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                </main>
+            </SmartRentLayout>
+        );
+    }
+
+    if (section === 'bookings') {
+        return (
+            <SmartRentLayout title="My bookings">
+                <main className="mx-auto max-w-6xl px-6 py-10">
+                    <h1 className="mb-6 text-3xl font-bold">My bookings</h1>
+                    {status && (
+                        <p className="mb-4 rounded-lg bg-green-50 p-3 text-green-800">
+                            {status}
+                        </p>
+                    )}
+                    <DataTable>
+                        <thead className="bg-slate-50 text-slate-600">
+                            <tr>
+                                {[
+                                    'Property',
+                                    'Location',
+                                    'Move-in',
+                                    'Monthly price',
+                                    'Status',
+                                ].map((title) => (
+                                    <th key={title} className="px-4 py-3">
+                                        {title}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                            {(props.bookings ?? []).map((booking) => (
+                                <tr key={booking.id}>
+                                    <td className="px-4 py-3 font-semibold">
+                                        {booking.property_name}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {booking.location}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {booking.move_in_date}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {Number(booking.price).toLocaleString()}{' '}
+                                        ETB
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {booking.status}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </DataTable>
+                    {!props.bookings?.length && (
+                        <p className="mt-4 text-slate-600">
+                            You do not have any bookings yet.
+                        </p>
+                    )}
+                </main>
+            </SmartRentLayout>
+        );
+    }
+
+    if (section === 'payments') {
+        return (
+            <SmartRentLayout title="Payments">
+                <main className="mx-auto max-w-6xl px-6 py-10">
+                    <h1 className="text-3xl font-bold">Submit a payment</h1>
+                    {status && (
+                        <p className="mt-4 rounded-lg bg-green-50 p-3 text-green-800">
+                            {status}
+                        </p>
+                    )}
+                    <p className="my-5 text-slate-600">
+                        Payment amount is taken from your booking record.
+                    </p>
+                    <PaymentForm bookings={props.paymentBookings ?? []} />
+                    <Link
+                        href="/tenant/payment-history"
+                        className="mt-6 inline-block font-semibold text-blue-700 hover:underline"
+                    >
+                        View payment history →
+                    </Link>
+                </main>
+            </SmartRentLayout>
+        );
+    }
+
+    return (
+        <SmartRentLayout title="Payment history">
+            <main className="mx-auto max-w-6xl px-6 py-10">
+                <h1 className="mb-6 text-3xl font-bold">Payment history</h1>
+                <DataTable>
+                    <thead className="bg-slate-50 text-slate-600">
+                        <tr>
+                            {[
+                                'Property',
+                                'Amount',
+                                'Method',
+                                'Reference',
+                                'Status',
+                                'Admin note',
+                                'Date',
+                            ].map((title) => (
+                                <th key={title} className="px-4 py-3">
+                                    {title}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                        {(props.payments ?? []).map((payment) => (
+                            <tr key={payment.id}>
+                                <td className="px-4 py-3">
+                                    {payment.property_name ?? '—'}
+                                </td>
+                                <td className="px-4 py-3">
+                                    {Number(payment.amount).toLocaleString()}{' '}
+                                    ETB
+                                </td>
+                                <td className="px-4 py-3">
+                                    {payment.payment_method}
+                                </td>
+                                <td className="px-4 py-3">
+                                    {payment.transaction_reference}
+                                </td>
+                                <td className="px-4 py-3">{payment.status}</td>
+                                <td className="px-4 py-3">
+                                    {payment.admin_note ?? '—'}
+                                </td>
+                                <td className="px-4 py-3">
+                                    {payment.created_at}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DataTable>
+                {!props.payments?.length && (
+                    <p className="mt-4 text-slate-600">
+                        No payment records yet.
+                    </p>
+                )}
+            </main>
+        </SmartRentLayout>
+    );
+}
